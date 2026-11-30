@@ -12,6 +12,7 @@
     <string name="expense">EXPENSE</string>
     <string name="pick_your_mood">Pick Your Mood</string>
     <string name="category_label">Category: %1$s</string>
+    <string name="location_hint">Location (Optional)</string>
     <string name="save">SAVE</string>
     <string name="analytics">Analytics</string>
     <string name="happiness_roi">Happiness ROI</string>

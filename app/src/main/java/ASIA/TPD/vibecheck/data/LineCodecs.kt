@@ -20,10 +20,11 @@ object LineCodecUtils {
 }
 
 object TransactionLineCodec {
-    private const val VER = "T1"
+    private const val VER = "T2"
 
     fun toLine(t: Transaction): String {
         val notes = LineCodecUtils.b64(t.notes)
+        val location = LineCodecUtils.b64(t.location)
         return listOf(
             t.id,
             VER,
@@ -31,15 +32,27 @@ object TransactionLineCodec {
             t.type.name,
             t.amount.toString(),
             notes,
-            t.mood.score.toString()
+            t.mood.score.toString(),
+            location
         ).joinToString(LineCodecUtils.DELIM)
     }
 
     fun fromLine(line: String): Transaction? {
         val p = line.split(LineCodecUtils.DELIM)
         return when {
-            // New format: id|VER|date|type|amount|notesB64|mood
-            p.size >= 7 && p[1] == VER -> {
+            // T2: id|VER|date|type|amount|notesB64|mood|locationB64
+            p.size >= 8 && p[1] == "T2" -> {
+                val id = p[0]
+                val date = p[2].toLongOrNull() ?: return null
+                val type = runCatching { TransactionType.valueOf(p[3]) }.getOrDefault(TransactionType.EXPENSE)
+                val amount = p[4].toDoubleOrNull() ?: return null
+                val notes = LineCodecUtils.ub64(p[5])
+                val mood = Mood.fromScore(p[6].toIntOrNull() ?: 3)
+                val location = LineCodecUtils.ub64(p[7])
+                Transaction(id, date, type, amount, notes, mood, location)
+            }
+            // T1: id|VER|date|type|amount|notesB64|mood
+            p.size >= 7 && p[1] == "T1" -> {
                 val id = p[0]
                 val date = p[2].toLongOrNull() ?: return null
                 val type = runCatching { TransactionType.valueOf(p[3]) }.getOrDefault(TransactionType.EXPENSE)
@@ -66,10 +79,11 @@ object TransactionLineCodec {
 }
 
 object RecurringLineCodec {
-    private const val VER = "R1"
+    private const val VER = "R2"
 
     fun toLine(rt: RecurringTransaction): String {
         val notes = LineCodecUtils.b64(rt.notes)
+        val location = LineCodecUtils.b64(rt.location)
         return listOf(
             rt.id,
             VER,
@@ -80,15 +94,30 @@ object RecurringLineCodec {
             rt.frequency.name,
             rt.dayOfMonth.toString(),
             rt.monthOfYear.toString(),
-            rt.lastGeneratedTime.toString()
+            rt.lastGeneratedTime.toString(),
+            location
         ).joinToString(LineCodecUtils.DELIM)
     }
 
     fun fromLine(line: String): RecurringTransaction? {
         val p = line.split(LineCodecUtils.DELIM)
         return when {
-            // New format: id|VER|type|amount|notesB64|mood|freq|day|month|lastGen
-            p.size >= 10 && p[1] == VER -> {
+            // R2 format: id|VER|type|amount|notesB64|mood|freq|day|month|lastGen|location
+            p.size >= 11 && p[1] == "R2" -> {
+                val id = p[0]
+                val type = runCatching { TransactionType.valueOf(p[2]) }.getOrDefault(TransactionType.EXPENSE)
+                val amount = p[3].toDoubleOrNull() ?: return null
+                val notes = LineCodecUtils.ub64(p[4])
+                val mood = Mood.fromScore(p[5].toIntOrNull() ?: 3)
+                val freq = runCatching { Frequency.valueOf(p[6]) }.getOrDefault(Frequency.MONTHLY)
+                val day = p[7].toIntOrNull() ?: 1
+                val month = p[8].toIntOrNull() ?: 1
+                val lastGen = p[9].toLongOrNull() ?: 0L
+                val location = LineCodecUtils.ub64(p[10])
+                RecurringTransaction(id, type, amount, notes, mood, freq, day, month, lastGen, location)
+            }
+            // R1 format: id|VER|type|amount|notesB64|mood|freq|day|month|lastGen
+            p.size >= 10 && p[1] == "R1" -> {
                 val id = p[0]
                 val type = runCatching { TransactionType.valueOf(p[2]) }.getOrDefault(TransactionType.EXPENSE)
                 val amount = p[3].toDoubleOrNull() ?: return null

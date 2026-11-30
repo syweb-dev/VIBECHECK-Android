@@ -413,6 +413,13 @@ fun TransactionItem(transaction: Transaction, currencySymbol: String, onDelete: 
                         style = MaterialTheme.typography.bodyLarge,
                         fontWeight = FontWeight.Bold
                     )
+                    if (transaction.location.isNotBlank()) {
+                        Text(
+                            text = transaction.location,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = NeoBlack.copy(alpha = 0.8f)
+                        )
+                    }
                     Text(
                         text = formatDate(transaction.date),
                         style = MaterialTheme.typography.labelSmall,

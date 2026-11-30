@@ -42,6 +42,7 @@ class FileRepository(private val context: Context) {
             put("amount", t.amount)
             put("notes", t.notes)
             put("mood", t.mood.score)
+            put("location", t.location)
         }
     }
 
@@ -55,7 +56,8 @@ class FileRepository(private val context: Context) {
         if (!amount.isFinite()) return null
         val notes = obj.optString("notes", "")
         val mood = Mood.fromScore(obj.optInt("mood", 3))
-        return Transaction(id, date, type, amount, notes, mood)
+        val location = obj.optString("location", "")
+        return Transaction(id, date, type, amount, notes, mood, location)
     }
 
     private fun recurringToJson(rt: RecurringTransaction): JSONObject {
@@ -69,6 +71,7 @@ class FileRepository(private val context: Context) {
             put("dayOfMonth", rt.dayOfMonth)
             put("monthOfYear", rt.monthOfYear)
             put("lastGeneratedTime", rt.lastGeneratedTime)
+            put("location", rt.location)
         }
     }
 
@@ -85,7 +88,8 @@ class FileRepository(private val context: Context) {
         val day = obj.optInt("dayOfMonth", 1)
         val month = obj.optInt("monthOfYear", 1)
         val lastGen = obj.optLong("lastGeneratedTime", 0L)
-        return RecurringTransaction(id, type, amount, notes, mood, freq, day, month, lastGen)
+        val location = obj.optString("location", "")
+        return RecurringTransaction(id, type, amount, notes, mood, freq, day, month, lastGen, location)
     }
 
     private fun readTransactions(file: File): MutableList<Transaction> {
@@ -368,7 +372,8 @@ class FileRepository(private val context: Context) {
                         type = rt.type,
                         amount = rt.amount,
                         notes = rt.notes,
-                        mood = rt.mood
+                        mood = rt.mood,
+                        location = rt.location
                     )
                     transactionList.add(newTransaction)
                     rt.copy(lastGeneratedTime = now)

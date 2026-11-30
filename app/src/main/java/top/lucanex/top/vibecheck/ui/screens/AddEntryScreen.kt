@@ -54,6 +54,7 @@ fun AddEntryScreen(
     var selectedType by remember { mutableStateOf(TransactionType.EXPENSE) }
     var selectedMood by remember { mutableStateOf(Mood.NEUTRAL) }
     var note by remember { mutableStateOf("General") }
+    var location by remember { mutableStateOf("") }
     var showCategoryDialog by remember { mutableStateOf(false) }
     
     var isRecurring by remember { mutableStateOf(false) }
@@ -104,6 +105,14 @@ fun AddEntryScreen(
                 .fillMaxWidth()
                 .padding(vertical = 16.dp)
         )
+        OutlinedTextField(
+            value = location,
+            onValueChange = { location = it },
+            label = { Text(stringResource(id = R.string.location_hint)) },
+            modifier = Modifier.fillMaxWidth(),
+            singleLine = true
+        )
+        Spacer(modifier = Modifier.height(8.dp))
         VibeButton(
             text = stringResource(id = R.string.category_label, note),
             onClick = { showCategoryDialog = true },
@@ -270,7 +279,8 @@ fun AddEntryScreen(
                         type = selectedType,
                         amount = amount,
                         notes = note,
-                        mood = selectedMood
+                        mood = selectedMood,
+                        location = location
                     )
                     viewModel.addTransaction(transaction)
 
@@ -285,7 +295,8 @@ fun AddEntryScreen(
                             frequency = recurringFrequency,
                             dayOfMonth = day,
                             monthOfYear = month,
-                            lastGeneratedTime = now
+                            lastGeneratedTime = now,
+                            location = location
                         )
                         viewModel.addRecurringTransaction(rt)
                     }
